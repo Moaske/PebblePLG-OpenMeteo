@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMeteo</title>
+<style>
+  body { font-family: -apple-system, Roboto, sans-serif; margin: 0; padding: 16px; line-height: 1.45; color: #222; background: #fff; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 20px 0 6px; }
+  p, li { font-size: 15px; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  .note { background: #fff4e0; border-left: 4px solid #f0a020; padding: 10px 12px; margin: 16px 0; }
+  .muted { color: #666; font-size: 13px; }
+  @media (prefers-color-scheme: dark) {
+    body { color: #eee; background: #111; }
+    .note { background: #3a2a10; }
+    .muted { color: #aaa; }
+  }
+</style>
+</head>
+<body>
+  <h1>OpenMeteo</h1>
+  <p>Weather, air quality and pollen from Open-Meteo. There's nothing to set up: OpenMeteo uses your weather locations and units from the Pebble app.</p>
+
+  <div class="note">
+    <strong>Pollen is Europe only.</strong> Pollen data is only available for locations in Europe, during pollen season. Elsewhere, or out of season, watchfaces show it as unavailable.
+  </div>
+
+  <h2>What it provides</h2>
+  <ul>
+    <li><strong>Weather</strong>: current conditions, hourly (48 h) and daily (7 days) forecast</li>
+    <li><strong>Air quality</strong>: European AQI, PM2.5, PM10, NO₂, O₃</li>
+    <li><strong>Pollen</strong>: Low / Moderate / High / Very High for trees, grass and weeds, with a 4-day outlook</li>
+  </ul>
+
+  <h2>Use it as your weather source</h2>
+  <p>To use OpenMeteo for all weather watchfaces, pick it as your preferred weather source in the Pebble app.</p>
+
+  <p class="muted">Weather data by Open-Meteo.com (CC BY 4.0). Air quality and pollen from CAMS (Copernicus Atmosphere Monitoring Service).</p>
+</body>
+</html>

@@ -1,0 +1,263 @@
+{
+    "author": "Moaske",
+    "dependencies": {},
+    "keywords": [],
+    "name": "openmeteo",
+    "pebble": {
+        "capabilities": [
+            "location"
+        ],
+        "configPage": "config.html",
+        "displayName": "OpenMeteo",
+        "enableMultiJS": true,
+        "manifestVersion": 2,
+        "messageKeys": [],
+        "plugin": {
+            "description": "Weather, air quality and pollen from Open-Meteo (open-meteo.com) for the user's weather locations. weather/location carries all standard weather properties (drop-in weather provider) plus raw WMO codes (wmo_code, hourly_wmo_code, daily_wmo_code) and is_day for watchfaces with richer icon sets. air/quality carries the European AQI, its level and PM2.5/PM10/NO2/O3. pollen/forecast carries Low/Moderate/High/Very High tiers for trees, grass and weeds plus a 4-day daily tier; pollen is only available in Europe during pollen season.",
+            "script": "plugin.js",
+            "sources": [
+                {
+                    "callerPermissions": [
+                        "Location"
+                    ],
+                    "category": "weather",
+                    "items": [
+                        "location"
+                    ],
+                    "properties": {
+                        "condition": [
+                            "shortText",
+                            "longText"
+                        ],
+                        "condition_code": [
+                            "longText"
+                        ],
+                        "daily_condition": [
+                            "series.shortText",
+                            "series.longText"
+                        ],
+                        "daily_condition_code": [
+                            "series.longText"
+                        ],
+                        "daily_high": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "daily_low": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "daily_precipitation": [
+                            "series.numericValue"
+                        ],
+                        "daily_sunrise": [
+                            "series.timestamp"
+                        ],
+                        "daily_sunset": [
+                            "series.timestamp"
+                        ],
+                        "daily_wmo_code": [
+                            "series.numericValue"
+                        ],
+                        "feels_like": [
+                            "shortText",
+                            "longText",
+                            "numericValue"
+                        ],
+                        "high": [
+                            "shortText",
+                            "longText",
+                            "numericValue"
+                        ],
+                        "hourly_condition": [
+                            "series.shortText",
+                            "series.longText"
+                        ],
+                        "hourly_condition_code": [
+                            "series.longText"
+                        ],
+                        "hourly_precipitation": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "hourly_precipitation_amount": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "hourly_temperature": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "hourly_wmo_code": [
+                            "series.numericValue"
+                        ],
+                        "humidity": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "is_day": [
+                            "boolean"
+                        ],
+                        "low": [
+                            "shortText",
+                            "longText",
+                            "numericValue"
+                        ],
+                        "name": [
+                            "shortText"
+                        ],
+                        "precipitation": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "sunrise": [
+                            "timestamp"
+                        ],
+                        "sunset": [
+                            "timestamp"
+                        ],
+                        "temperature": [
+                            "shortText",
+                            "longText",
+                            "numericValue"
+                        ],
+                        "utc_offset": [
+                            "numericValue"
+                        ],
+                        "uv_index": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "wind_direction": [
+                            "numericValue"
+                        ],
+                        "wind_speed": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "wmo_code": [
+                            "numericValue"
+                        ]
+                    },
+                    "suggestedRefreshIntervalSec": 1800,
+                    "supportsMultiple": true
+                },
+                {
+                    "callerPermissions": [
+                        "Location"
+                    ],
+                    "category": "air",
+                    "items": [
+                        "quality"
+                    ],
+                    "properties": {
+                        "aqi_level": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "european_aqi": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "name": [
+                            "shortText"
+                        ],
+                        "nitrogen_dioxide": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "ozone": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "pm10": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "pm2_5": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ]
+                    },
+                    "suggestedRefreshIntervalSec": 3600,
+                    "supportsMultiple": true
+                },
+                {
+                    "callerPermissions": [
+                        "Location"
+                    ],
+                    "category": "pollen",
+                    "items": [
+                        "forecast"
+                    ],
+                    "properties": {
+                        "available": [
+                            "boolean"
+                        ],
+                        "daily_tier": [
+                            "series.numericValue",
+                            "series.shortText",
+                            "series.longText"
+                        ],
+                        "grass": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "grass_tier": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "name": [
+                            "shortText"
+                        ],
+                        "tier": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "trees": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "trees_tier": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "weeds": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ],
+                        "weeds_tier": [
+                            "numericValue",
+                            "shortText",
+                            "longText"
+                        ]
+                    },
+                    "suggestedRefreshIntervalSec": 3600,
+                    "supportsMultiple": true
+                }
+            ]
+        },
+        "projectType": "plugin",
+        "resources": {
+            "media": []
+        },
+        "sdkVersion": "3",
+        "usesPermissions": [
+            "Internet",
+            "Location"
+        ],
+        "uuid": "25dadbd3-f061-44c3-b6c2-5d657aa9d2d0"
+    },
+    "version": "1.0.0"
+}
