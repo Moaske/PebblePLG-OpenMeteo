@@ -13,7 +13,7 @@
         "manifestVersion": 2,
         "messageKeys": [],
         "plugin": {
-            "description": "Weather, air quality and pollen from Open-Meteo (open-meteo.com) for the user's weather locations. weather/location carries all standard weather properties (drop-in weather provider) plus raw WMO codes (wmo_code, hourly_wmo_code, daily_wmo_code) and is_day for watchfaces with richer icon sets. air/quality carries the European AQI, its level and PM2.5/PM10/NO2/O3. pollen/forecast carries Low/Moderate/High/Very High tiers for trees, grass and weeds plus a 4-day daily tier; pollen is only available in Europe during pollen season.",
+            "description": "Weather, air quality and pollen from Open-Meteo (open-meteo.com) for the user's weather locations. weather/location carries all standard weather properties (drop-in weather provider) plus raw WMO codes (wmo_code, hourly_wmo_code, daily_wmo_code) and is_day for watchfaces with richer icon sets, plus wind gusts and hourly wind at 120 m for drone and outdoor apps. air/quality carries the European AQI, its level and PM2.5/PM10/NO2/O3. pollen/forecast carries Low/Moderate/High/Very High tiers for trees, grass and weeds plus a 4-day daily tier; pollen is only available in Europe during pollen season.",
             "script": "plugin.js",
             "sources": [
                 {
@@ -88,6 +88,17 @@
                             "series.numericValue",
                             "series.shortText"
                         ],
+                        "hourly_wind_direction_120m": [
+                            "series.numericValue"
+                        ],
+                        "hourly_wind_gusts": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "hourly_wind_speed_120m": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
                         "hourly_wmo_code": [
                             "series.numericValue"
                         ],
@@ -130,6 +141,10 @@
                         ],
                         "wind_direction": [
                             "numericValue"
+                        ],
+                        "wind_gusts": [
+                            "numericValue",
+                            "shortText"
                         ],
                         "wind_speed": [
                             "numericValue",
@@ -259,5 +274,5 @@
         ],
         "uuid": "25dadbd3-f061-44c3-b6c2-5d657aa9d2d0"
     },
-    "version": "1.0.0"
+    "version": "1.1.0"
 }

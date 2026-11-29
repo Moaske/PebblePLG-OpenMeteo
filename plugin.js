@@ -1,7 +1,8 @@
 // OpenMeteo — weather, air quality and pollen from Open-Meteo (open-meteo.com).
 // No API key. Three sources:
 //   weather/location  standard weather properties (drop-in for any weather watchface)
-//                     plus wmo_code / hourly_wmo_code / daily_wmo_code / is_day
+//                     plus wmo_code / hourly_wmo_code / daily_wmo_code / is_day,
+//                     wind_gusts, hourly_wind_gusts, hourly_wind_speed_120m, hourly_wind_direction_120m
 //   air/quality       European AQI, its level, PM2.5, PM10, NO2, O3
 //   pollen/forecast   tiers (Low..Very High) for trees, grass, weeds, overall, plus a
 //                     4-day daily tier series. Europe only, pollen season only.
@@ -135,8 +136,9 @@ function forecastFor(coords) {
   var url = FORECAST_URL +
     '?latitude=' + coords.latitude.toFixed(2) + '&longitude=' + coords.longitude.toFixed(2) +
     '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,' +
-    'wind_speed_10m,wind_direction_10m' +
-    '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,uv_index' +
+    'wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+    '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,uv_index,' +
+    'wind_speed_120m,wind_direction_120m,wind_gusts_10m' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max' +
     '&wind_speed_unit=ms&timezone=auto&timeformat=unixtime&forecast_days=' + DAYS;
   return cachedJson('om:forecast:' + coordKey(coords), url, FORECAST_TTL_MS);
@@ -265,6 +267,9 @@ function weatherInstance(place, body, request, userUnits) {
   if (num(c.wind_direction_10m) !== null) {
     p.wind_direction = { numericValue: { value: c.wind_direction_10m, unit: '°', min: 0, max: 360 } };
   }
+  if (num(c.wind_gusts_10m) !== null) {
+    p.wind_gusts = { numericValue: { value: c.wind_gusts_10m, unit: 'm/s' }, shortText: { text: windText(c.wind_gusts_10m, userUnits.wind) } };
+  }
 
   // Values Open-Meteo only gives hourly: take the slot we're in now.
   var hourTimes = (h.time || []).map(toSec);
@@ -295,6 +300,12 @@ function weatherInstance(place, body, request, userUnits) {
     var codes = nullable((h.weather_code || []).slice(0, n));
     var pops = nullable((h.precipitation_probability || []).slice(0, n));
     var amounts = nullable((h.precipitation || []).slice(0, n));
+    var gusts = nullable((h.wind_gusts_10m || []).slice(0, n));
+    var wind120 = nullable((h.wind_speed_120m || []).slice(0, n));
+    var dir120 = nullable((h.wind_direction_120m || []).slice(0, n));
+    var windTexts = function (values) {
+      return values.map(function (v) { return v === null ? null : windText(v, userUnits.wind); });
+    };
     var hourly = {
       hourly_temperature: over(hStart, HOUR_SEC, {
         numericValue: { values: temps, unit: '°C' },
@@ -315,6 +326,18 @@ function weatherInstance(place, body, request, userUnits) {
       hourly_precipitation_amount: over(hStart, HOUR_SEC, {
         numericValue: { values: amounts, unit: 'mm', min: 0, max: 1000 },
         shortText: { values: amounts.map(function (v) { return v === null ? null : (Math.round(v * 10) / 10) + ' mm'; }) }
+      }),
+      // Wind gusts at 10 m, and wind at 120 m (drone flying height), in m/s.
+      hourly_wind_gusts: over(hStart, HOUR_SEC, {
+        numericValue: { values: gusts, unit: 'm/s' },
+        shortText: { values: windTexts(gusts) }
+      }),
+      hourly_wind_speed_120m: over(hStart, HOUR_SEC, {
+        numericValue: { values: wind120, unit: 'm/s' },
+        shortText: { values: windTexts(wind120) }
+      }),
+      hourly_wind_direction_120m: over(hStart, HOUR_SEC, {
+        numericValue: { values: dir120, unit: '°', min: 0, max: 360 }
       })
     };
     Object.keys(hourly).forEach(function (k) { if (wanted(k)) p[k] = hourly[k]; });
