@@ -53,6 +53,8 @@ All standard properties: `name`, `temperature`, `feels_like`, `high`, `low`, `co
 | `is_day` | `boolean` | `true` in daylight, for night icon variants |
 | `wind_gusts` | `numericValue`, `shortText` | Wind gusts at 10 m now (m/s; `shortText` in the user's wind unit) |
 | `hourly_wind_gusts` | `series.numericValue`, `series.shortText` | Wind gusts at 10 m per hour, 48 hours from local midnight |
+| `hourly_wind_speed_10m` | `series.numericValue`, `series.shortText` | Wind speed at 10 m per hour, 48 hours from local midnight (m/s; `shortText` in the user's wind unit) |
+| `hourly_wind_direction_10m` | `series.numericValue` | Wind direction at 10 m per hour (degrees, 0–360) |
 | `hourly_wind_speed_120m` | `series.numericValue`, `series.shortText` | Wind speed at 120 m per hour (m/s), e.g. for drone flying |
 | `hourly_wind_direction_120m` | `series.numericValue` | Wind direction at 120 m per hour (degrees, 0–360) |
 
