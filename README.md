@@ -11,8 +11,8 @@ Uses your weather locations from the Pebble app (and the phone's position for "c
 | Source | What it gives |
 |---|---|
 | `weather/location` | Standard weather properties, plus raw WMO codes and day/night |
-| `air/quality` | European Air Quality Index, its level, PM2.5, PM10, NO₂, O₃ |
-| `pollen/forecast` | Pollen tiers for trees, grass and weeds, plus a 4-day outlook (**Europe only**) |
+| `air/quality` | European Air Quality Index, its level, PM2.5, PM10, NO₂, O₃, their AQI sub-indices, and a 48-hour hourly forecast |
+| `pollen/forecast` | Pollen tiers for trees, grass and weeds, a 4-day outlook, and 48 hours of hourly counts (**Europe only**) |
 
 All sources need the **Location** permission in the calling app (the same as the built-in weather plugin).
 
@@ -34,6 +34,8 @@ Pebble.subscribeToSource({
 Without `plugin`, users can pick OpenMeteo as their preferred weather source in the Pebble app.
 
 **A missing property means "no data"**. Check before you draw it.
+
+**Hourly series** (`hourly_*`) all start at local midnight today and cover 48 hours, one value per hour (`start` + `stepSec` 3600). Hours without data are `null`.
 
 **Text shapes:** `shortText` is kept to 7 characters, the Pebble app's guide (for example `Pt cldy`, `Mod`, `V high`, or a bare number without its unit). `longText` has the full wording (`Partly cloudy`, `Moderate`, `Very High`, `12 µg/m³`). `numericValue` always carries the number and its unit.
 
@@ -103,6 +105,8 @@ A blank `condition_code` means the shared 9-value set has no matching condition.
 | `european_aqi` | `numericValue`, `shortText` | European AQI |
 | `aqi_level` | `numericValue` (0–5), `shortText`, `longText` | 0 Good, 1 Fair, 2 Moderate, 3 Poor, 4 Very poor, 5 Extremely poor |
 | `pm2_5`, `pm10`, `nitrogen_dioxide`, `ozone` | `numericValue`, `shortText`, `longText` | µg/m³ |
+| `european_aqi_pm2_5`, `european_aqi_pm10`, `european_aqi_nitrogen_dioxide`, `european_aqi_ozone` | `numericValue`, `shortText` | European AQI sub-index per pollutant, now. Same scale and bands as `european_aqi` (below 20 Good, 20–39 Fair, 40–59 Moderate, 60–79 Poor, 80–99 Very poor, 100+ Extremely poor) |
+| `hourly_pm2_5`, `hourly_pm10`, `hourly_nitrogen_dioxide`, `hourly_ozone` | `series.numericValue` | µg/m³ per hour, 48 hours from local midnight. Missing hours are `null` |
 
 ## pollen/forecast (Europe only)
 
@@ -117,6 +121,7 @@ Pollen data comes from the CAMS European forecast and is **only available in Eur
 | `weeds_tier` | same | Mugwort + ragweed |
 | `trees`, `grass`, `weeds` | `numericValue`, `shortText`, `longText` | Raw grains/m³ |
 | `daily_tier` | `series.numericValue`, `series.shortText`, `series.longText` | Worst tier per day, up to 4 days |
+| `hourly_trees`, `hourly_grass`, `hourly_weeds` | `series.numericValue` | Raw grains/m³ per hour, 48 hours from local midnight, summed per category like `trees`, `grass` and `weeds`. An hour with no data is `null`; the whole property is missing out of season or outside Europe |
 
 Tiers: 0 Low, 1 Moderate, 2 High, 3 Very High. Thresholds (grains/m³) follow the Kleenex/Ambee pollen risk table:
 
