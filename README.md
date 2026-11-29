@@ -51,6 +51,10 @@ All standard properties: `name`, `temperature`, `feels_like`, `high`, `low`, `co
 | `hourly_wmo_code` | `series.numericValue` | Raw WMO code per hour, 48 hours from local midnight |
 | `daily_wmo_code` | `series.numericValue` | Raw WMO code per day, 7 days |
 | `is_day` | `boolean` | `true` in daylight, for night icon variants |
+| `wind_gusts` | `numericValue`, `shortText` | Wind gusts at 10 m now (m/s; `shortText` in the user's wind unit) |
+| `hourly_wind_gusts` | `series.numericValue`, `series.shortText` | Wind gusts at 10 m per hour, 48 hours from local midnight |
+| `hourly_wind_speed_120m` | `series.numericValue`, `series.shortText` | Wind speed at 120 m per hour (m/s), e.g. for drone flying |
+| `hourly_wind_direction_120m` | `series.numericValue` | Wind direction at 120 m per hour (degrees, 0–360) |
 
 The WMO codes are richer than `condition_code`: they tell apart fog (45, 48), drizzle (51–57), freezing rain (66, 67), showers (80–86) and thunderstorms (95–99). See the "WMO Weather interpretation codes" table at [open-meteo.com/en/docs](https://open-meteo.com/en/docs).
 
