@@ -4,9 +4,11 @@
 //                     plus wmo_code / hourly_wmo_code / daily_wmo_code / is_day,
 //                     wind_gusts, hourly_wind_gusts, hourly_wind_speed_10m, hourly_wind_direction_10m,
 //                     hourly_wind_speed_120m, hourly_wind_direction_120m
-//   air/quality       European AQI, its level, PM2.5, PM10, NO2, O3
+//   air/quality       European AQI, its level, PM2.5, PM10, NO2, O3, their sub-indices,
+//                     and 48 h hourly PM2.5, PM10, NO2, O3
 //   pollen/forecast   tiers (Low..Very High) for trees, grass, weeds, overall, plus a
-//                     4-day daily tier series. Europe only, pollen season only.
+//                     4-day daily tier series and 48 h hourly trees/grass/weeds grains/m³.
+//                     Europe only, pollen season only.
 //
 // Each run starts fresh, so responses are cached in localStorage, not in variables.
 
@@ -150,8 +152,9 @@ function airFor(coords) {
   var species = POLLEN_SPECIES.join(',');
   var url = AIR_URL +
     '?latitude=' + coords.latitude.toFixed(2) + '&longitude=' + coords.longitude.toFixed(2) +
-    '&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,' + species +
-    '&hourly=' + species +
+    '&current=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone,' +
+    'european_aqi_pm2_5,european_aqi_pm10,european_aqi_nitrogen_dioxide,european_aqi_ozone,' + species +
+    '&hourly=pm2_5,pm10,nitrogen_dioxide,ozone,' + species +
     '&timezone=auto&timeformat=unixtime&forecast_days=' + POLLEN_DAYS;
   return cachedJson('om:air:' + coordKey(coords), url, AIR_TTL_MS);
 }
@@ -408,7 +411,19 @@ function micrograms(value) {
   return { numericValue: { value: value, unit: 'µg/m³' }, shortText: { text: String(Math.round(value)) }, longText: { text: Math.round(value) + ' µg/m³' } };
 }
 
-function airInstance(place, body) {
+/** A 48-hour series from local midnight (same start and length as the weather series), or
+ *  null when every hour is missing, so the property is left out ("no data"). */
+function hourlySeries(times, values, unit) {
+  if (!times.length) return null;
+  var n = Math.min(HOURS, times.length);
+  var v = nullable((values || []).slice(0, n));
+  while (v.length < n) v.push(null);
+  if (!v.some(function (x) { return x !== null; })) return null;
+  return over(times[0], HOUR_SEC, { numericValue: { values: v, unit: unit } });
+}
+
+function airInstance(place, body, request) {
+  var wanted = wantedFn(request);
   var c = body.current || {};
   var p = { name: { shortText: { text: place.name } } };
   var aqi = num(c.european_aqi);
@@ -421,6 +436,23 @@ function airInstance(place, body) {
   if (num(c.pm10) !== null) p.pm10 = micrograms(c.pm10);
   if (num(c.nitrogen_dioxide) !== null) p.nitrogen_dioxide = micrograms(c.nitrogen_dioxide);
   if (num(c.ozone) !== null) p.ozone = micrograms(c.ozone);
+
+  // European AQI sub-index per pollutant (same 0..100+ scale and bands as european_aqi).
+  ['pm2_5', 'pm10', 'nitrogen_dioxide', 'ozone'].forEach(function (k) {
+    var sub = num(c['european_aqi_' + k]);
+    if (sub !== null) p['european_aqi_' + k] = { numericValue: { value: sub }, shortText: { text: String(Math.round(sub)) } };
+  });
+
+  // Hourly pollutant concentrations, µg/m³.
+  var h = body.hourly || {};
+  var times = (h.time || []).map(toSec);
+  if (wanted('hourly_')) {
+    ['pm2_5', 'pm10', 'nitrogen_dioxide', 'ozone'].forEach(function (k) {
+      if (!wanted('hourly_' + k)) return;
+      var series = hourlySeries(times, h[k], 'µg/m³');
+      if (series) p['hourly_' + k] = series;
+    });
+  }
   return { instanceId: place.id, properties: p };
 }
 
@@ -501,9 +533,27 @@ function pollenInstance(place, body, request) {
     if (cats[k] !== null) p[k] = grains(cats[k]);
   });
 
-  // Daily worst tier for the coming days, from the hourly forecast.
   var h = body.hourly || {};
   var times = (h.time || []).map(toSec);
+
+  // Hourly grains/m³ per category, summed exactly like trees/grass/weeds above.
+  if (wanted('hourly_') && times.length) {
+    var n = Math.min(HOURS, times.length);
+    var perHour = { trees: [], grass: [], weeds: [] };
+    for (var j = 0; j < n; j++) {
+      var hcat = categories(function (s) { return h[s] ? h[s][j] : null; });
+      perHour.trees.push(hcat.trees);
+      perHour.grass.push(hcat.grass);
+      perHour.weeds.push(hcat.weeds);
+    }
+    ['trees', 'grass', 'weeds'].forEach(function (k) {
+      if (!wanted('hourly_' + k)) return;
+      var series = hourlySeries(times, perHour[k], 'grains/m³');
+      if (series) p['hourly_' + k] = series;
+    });
+  }
+
+  // Daily worst tier for the coming days, from the hourly forecast.
   if (wanted('daily_') && times.length) {
     var days = Math.min(POLLEN_DAYS, Math.ceil(times.length / 24));
     var dayTiers = [];
@@ -565,7 +615,7 @@ Pebble.registerSourceHandler(async function (request, respond) {
       }
       var a = await airFor(place.coords);
       validUntil = Math.min(validUntil, a.expires);
-      return key === 'air/quality' ? airInstance(place, a.body) : pollenInstance(place, a.body, request);
+      return key === 'air/quality' ? airInstance(place, a.body, request) : pollenInstance(place, a.body, request);
     } catch (e) {
       console.error('OpenMeteo ' + key + ' for ' + place.name + ' failed: ' + e);
       return null;

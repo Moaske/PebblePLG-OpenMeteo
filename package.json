@@ -13,7 +13,7 @@
         "manifestVersion": 2,
         "messageKeys": [],
         "plugin": {
-            "description": "Weather, air quality and pollen from Open-Meteo (open-meteo.com) for the user's weather locations. weather/location carries all standard weather properties (drop-in weather provider) plus raw WMO codes (wmo_code, hourly_wmo_code, daily_wmo_code) and is_day for watchfaces with richer icon sets, plus wind gusts and hourly wind at 120 m for drone and outdoor apps. air/quality carries the European AQI, its level and PM2.5/PM10/NO2/O3. pollen/forecast carries Low/Moderate/High/Very High tiers for trees, grass and weeds plus a 4-day daily tier; pollen is only available in Europe during pollen season.",
+            "description": "Weather, air quality and pollen from Open-Meteo (open-meteo.com) for the user's weather locations. weather/location carries all standard weather properties (drop-in weather provider) plus raw WMO codes (wmo_code, hourly_wmo_code, daily_wmo_code) and is_day for watchfaces with richer icon sets, plus wind gusts and hourly wind at 120 m for drone and outdoor apps. air/quality carries the European AQI, its level, PM2.5/PM10/NO2/O3 with their AQI sub-indices, and 48 h hourly PM2.5/PM10/NO2/O3. pollen/forecast carries Low/Moderate/High/Very High tiers for trees, grass and weeds plus a 4-day daily tier and 48 h hourly grains/m\u00b3 per category; pollen is only available in Europe during pollen season.",
             "script": "plugin.js",
             "sources": [
                 {
@@ -182,6 +182,34 @@
                             "numericValue",
                             "shortText"
                         ],
+                        "european_aqi_nitrogen_dioxide": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "european_aqi_ozone": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "european_aqi_pm10": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "european_aqi_pm2_5": [
+                            "numericValue",
+                            "shortText"
+                        ],
+                        "hourly_nitrogen_dioxide": [
+                            "series.numericValue"
+                        ],
+                        "hourly_ozone": [
+                            "series.numericValue"
+                        ],
+                        "hourly_pm10": [
+                            "series.numericValue"
+                        ],
+                        "hourly_pm2_5": [
+                            "series.numericValue"
+                        ],
                         "name": [
                             "shortText"
                         ],
@@ -236,6 +264,15 @@
                             "shortText",
                             "longText"
                         ],
+                        "hourly_grass": [
+                            "series.numericValue"
+                        ],
+                        "hourly_trees": [
+                            "series.numericValue"
+                        ],
+                        "hourly_weeds": [
+                            "series.numericValue"
+                        ],
                         "name": [
                             "shortText"
                         ],
@@ -281,5 +318,5 @@
         ],
         "uuid": "25dadbd3-f061-44c3-b6c2-5d657aa9d2d0"
     },
-    "version": "1.2.0"
+    "version": "1.3.0"
 }
