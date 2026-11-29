@@ -88,10 +88,17 @@
                             "series.numericValue",
                             "series.shortText"
                         ],
+                        "hourly_wind_direction_10m": [
+                            "series.numericValue"
+                        ],
                         "hourly_wind_direction_120m": [
                             "series.numericValue"
                         ],
                         "hourly_wind_gusts": [
+                            "series.numericValue",
+                            "series.shortText"
+                        ],
+                        "hourly_wind_speed_10m": [
                             "series.numericValue",
                             "series.shortText"
                         ],
@@ -274,5 +281,5 @@
         ],
         "uuid": "25dadbd3-f061-44c3-b6c2-5d657aa9d2d0"
     },
-    "version": "1.1.0"
+    "version": "1.2.0"
 }

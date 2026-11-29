@@ -2,7 +2,8 @@
 // No API key. Three sources:
 //   weather/location  standard weather properties (drop-in for any weather watchface)
 //                     plus wmo_code / hourly_wmo_code / daily_wmo_code / is_day,
-//                     wind_gusts, hourly_wind_gusts, hourly_wind_speed_120m, hourly_wind_direction_120m
+//                     wind_gusts, hourly_wind_gusts, hourly_wind_speed_10m, hourly_wind_direction_10m,
+//                     hourly_wind_speed_120m, hourly_wind_direction_120m
 //   air/quality       European AQI, its level, PM2.5, PM10, NO2, O3
 //   pollen/forecast   tiers (Low..Very High) for trees, grass, weeds, overall, plus a
 //                     4-day daily tier series. Europe only, pollen season only.
@@ -138,7 +139,7 @@ function forecastFor(coords) {
     '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,' +
     'wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
     '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,uv_index,' +
-    'wind_speed_120m,wind_direction_120m,wind_gusts_10m' +
+    'wind_speed_10m,wind_direction_10m,wind_speed_120m,wind_direction_120m,wind_gusts_10m' +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max' +
     '&wind_speed_unit=ms&timezone=auto&timeformat=unixtime&forecast_days=' + DAYS;
   return cachedJson('om:forecast:' + coordKey(coords), url, FORECAST_TTL_MS);
@@ -301,6 +302,8 @@ function weatherInstance(place, body, request, userUnits) {
     var pops = nullable((h.precipitation_probability || []).slice(0, n));
     var amounts = nullable((h.precipitation || []).slice(0, n));
     var gusts = nullable((h.wind_gusts_10m || []).slice(0, n));
+    var wind10 = nullable((h.wind_speed_10m || []).slice(0, n));
+    var dir10 = nullable((h.wind_direction_10m || []).slice(0, n));
     var wind120 = nullable((h.wind_speed_120m || []).slice(0, n));
     var dir120 = nullable((h.wind_direction_120m || []).slice(0, n));
     var windTexts = function (values) {
@@ -327,7 +330,14 @@ function weatherInstance(place, body, request, userUnits) {
         numericValue: { values: amounts, unit: 'mm', min: 0, max: 1000 },
         shortText: { values: amounts.map(function (v) { return v === null ? null : (Math.round(v * 10) / 10) + ' mm'; }) }
       }),
-      // Wind gusts at 10 m, and wind at 120 m (drone flying height), in m/s.
+      // Wind at 10 m (speed + direction), gusts at 10 m, and wind at 120 m (drone flying height), in m/s.
+      hourly_wind_speed_10m: over(hStart, HOUR_SEC, {
+        numericValue: { values: wind10, unit: 'm/s' },
+        shortText: { values: windTexts(wind10) }
+      }),
+      hourly_wind_direction_10m: over(hStart, HOUR_SEC, {
+        numericValue: { values: dir10, unit: '°', min: 0, max: 360 }
+      }),
       hourly_wind_gusts: over(hStart, HOUR_SEC, {
         numericValue: { values: gusts, unit: 'm/s' },
         shortText: { values: windTexts(gusts) }
